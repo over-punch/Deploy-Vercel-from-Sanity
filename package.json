@@ -1,6 +1,6 @@
 {
   "name": "@overpunch/deploy-vercel-from-sanity",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "Sanity Studio plugin — trigger and monitor Vercel deployments with full status, history, and build logs. Supports Studio v3.30 through v6.",
   "license": "MIT",
   "author": "Liiift Studio",

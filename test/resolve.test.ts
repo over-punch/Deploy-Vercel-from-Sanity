@@ -1,6 +1,18 @@
 // The resolution helpers decide whether a Studio gets Sanity's components or the local fallbacks
 import { describe, expect, it } from 'vitest'
-import { resolveComponent, resolveFunction, resolveRecord } from '../src/compat/resolve'
+import { isTombstone, resolveComponent, resolveFunction, resolveRecord } from '../src/compat/resolve'
+
+/**
+ * Builds a stand-in exactly as @sanity/ui 4.4.16 does for moved and removed
+ * exports: an anonymous zero-argument function that throws when rendered or called.
+ *
+ * @param message Error the tombstone throws.
+ */
+function tombstone(message: string): () => never {
+	return function () {
+		throw Error(message)
+	}
+}
 
 /** A namespace shaped like the ones @sanity/ui and @sanity/icons expose. */
 const ns = {
@@ -13,7 +25,31 @@ const ns = {
 	tombstoneNumber: 0,
 	tombstoneNull: null,
 	tombstoneFalse: false,
+	// @sanity/ui 4.4.16 onwards: moved names are callable functions that throw.
+	Tooltip: tombstone('`Tooltip` moved out of `@sanity/ui` in v4. Import it from `@sanity/ui/tooltip` instead.'),
+	useToast: tombstone('`useToast` moved out of `@sanity/ui` in v4. Import it from `@sanity/ui/toast` instead.'),
+	// Returned from a factory, as upstream does, so it stays anonymous. Written inline
+	// here it would take the property's name and no longer look like a tombstone.
+	arrowTombstone: ((): (() => never) => () => { throw new Error('moved') })(),
+	// Real components and hooks: named, or taking props, so never mistaken for a tombstone.
+	NamedComponent: function Box() { return null },
+	propsComponent: (props: unknown) => props,
 } as Record<string, unknown>
+
+describe('isTombstone', () => {
+	it('recognises the throwing stand-ins @sanity/ui 4.4.16 exports', () => {
+		expect(isTombstone(ns.Tooltip)).toBe(true)
+		expect(isTombstone(ns.useToast)).toBe(true)
+		expect(isTombstone(ns.arrowTombstone)).toBe(true)
+	})
+
+	it('leaves real components, hooks and non-functions alone', () => {
+		expect(isTombstone(ns.NamedComponent)).toBe(false)
+		expect(isTombstone(ns.propsComponent)).toBe(false)
+		expect(isTombstone(ns.forwardRefLike)).toBe(false)
+		expect(isTombstone(ns.tombstoneString)).toBe(false)
+	})
+})
 
 describe('resolveComponent', () => {
 	it('accepts both component shapes a barrel can expose', () => {
@@ -31,6 +67,11 @@ describe('resolveComponent', () => {
 			expect(resolveComponent(ns, key), key).toBeUndefined()
 		}
 	})
+
+	it('rejects a throwing tombstone so the local fallback renders instead of crashing the tool', () => {
+		expect(resolveComponent(ns, 'Tooltip')).toBeUndefined()
+		expect(resolveComponent(ns, 'NamedComponent')).toBeDefined()
+	})
 })
 
 describe('resolveFunction', () => {
@@ -45,6 +86,10 @@ describe('resolveFunction', () => {
 		expect(resolveFunction(ns, 'forwardRefLike')).toBeUndefined()
 		expect(resolveFunction(ns, 'map')).toBeUndefined()
 		expect(resolveFunction(ns, 'tombstoneString')).toBeUndefined()
+	})
+
+	it('rejects a throwing tombstone hook, which crashed the Deploy tool on @sanity/ui 4.4.16', () => {
+		expect(resolveFunction(ns, 'useToast')).toBeUndefined()
 	})
 })
 

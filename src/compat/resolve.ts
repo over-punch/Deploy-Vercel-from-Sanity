@@ -26,12 +26,42 @@ export const UI = sanityUi as unknown as Record<string, unknown>
 export const ICONS = sanityIcons as unknown as Record<string, unknown>
 
 /**
+ * Source shape of a runtime tombstone: a zero-argument function whose body is only
+ * a `throw`. Matches both the plain and arrow forms, minified or not.
+ */
+const TOMBSTONE_SOURCE = /^(?:function\s*\(\s*\)|\(\s*\)\s*=>)\s*\{\s*throw\b/
+
+/**
+ * Whether an export is a runtime tombstone rather than a real component or hook.
+ *
+ * From @sanity/ui 4.4.16 the moved and removed names (Tooltip, Menu, MenuButton,
+ * MenuItem, Code, Popover, useToast and others) are no longer absent at runtime.
+ * They are exported as anonymous functions that throw "`X` moved out of
+ * `@sanity/ui` in v4" when rendered or called. A plain `typeof === 'function'`
+ * check reads those as present, so the plugin rendered them and the whole tool
+ * crashed. Same detection as @overpunch/sanity-ui-compat 0.1.5.
+ *
+ * Real components and hooks are named, or take props, so the name and arity checks
+ * rule them out before the source is read.
+ *
+ * @param value Export read off a namespace.
+ */
+export function isTombstone(value: unknown): boolean {
+	if (typeof value !== 'function' || value.name !== '' || value.length !== 0) return false
+	try {
+		return TOMBSTONE_SOURCE.test(Function.prototype.toString.call(value))
+	} catch {
+		return false
+	}
+}
+
+/**
  * Look up a component-like export, returning undefined when the installed major
  * no longer provides it.
  *
  * Accepts a function (a plain function component) or a non-null object (a
- * `forwardRef`/`memo` exotic component). A deprecation tombstone that is neither
- * is treated as absent.
+ * `forwardRef`/`memo` exotic component). A deprecation tombstone, whether a
+ * non-component marker or a function that throws, is treated as absent.
  *
  * The return type is constrained to a component rather than an open generic, so a
  * caller cannot name an arbitrary shape the runtime guard does not establish.
@@ -41,6 +71,7 @@ export const ICONS = sanityIcons as unknown as Record<string, unknown>
  */
 export function resolveComponent<P>(ns: Record<string, unknown>, name: string): ComponentType<P> | undefined {
 	const value = ns[name]
+	if (isTombstone(value)) return undefined
 	return typeof value === 'function' || (typeof value === 'object' && value !== null)
 		? (value as ComponentType<P>)
 		: undefined
@@ -60,7 +91,7 @@ export function resolveFunction<F extends (...args: never[]) => unknown>(
 	name: string,
 ): F | undefined {
 	const value = ns[name]
-	return typeof value === 'function' ? (value as F) : undefined
+	return typeof value === 'function' && !isTombstone(value) ? (value as F) : undefined
 }
 
 /**

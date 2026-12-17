@@ -2,6 +2,26 @@
 
 All notable changes to `@overpunch/deploy-vercel-from-sanity`.
 
+## 1.6.1
+
+### Fixed
+
+- **The Deploy tool no longer crashes on @sanity/ui 4.4.16 and later.**
+
+  From 4.4.16, @sanity/ui exports its moved and removed names (`useToast`,
+  `Tooltip`, `Menu`, `MenuButton`, `MenuItem`, `Code`, `Popover` and others) as
+  functions that throw "`X` moved out of `@sanity/ui` in v4" when rendered or
+  called. Before, those names were simply absent at runtime. The compat resolver
+  treated any function as a real component, so it called the `useToast` stand-in
+  and the whole tool hit Studio's error boundary: *"The vercel-deploy tool
+  crashed"*. A Studio picks this up on any fresh install, since `sanity` 6.x
+  resolves `@sanity/ui` to the latest 4.x.
+
+  The resolver now recognises these stand-ins (anonymous, zero-argument, body is
+  only a `throw`) and treats them as absent, so the plugin's local Toast, Tooltip,
+  Menu and Code fallbacks render instead. Same detection as
+  `@overpunch/sanity-ui-compat` 0.1.5.
+
 ## 1.6.0
 
 ### Changed
