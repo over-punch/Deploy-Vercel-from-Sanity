@@ -3,7 +3,7 @@
 **Trigger and monitor Vercel deployments directly from [Sanity Studio](https://www.sanity.io) — no context switching required.**
 
 [![npm version](https://img.shields.io/npm/v/@overpunch/deploy-vercel-from-sanity)](https://www.npmjs.com/package/@overpunch/deploy-vercel-from-sanity)
-[![Sanity v3.30–v6](https://img.shields.io/badge/sanity-v3.30%20%E2%80%93%20v6-f03e2f)](https://www.sanity.io)
+[![Sanity v6.27–v7](https://img.shields.io/badge/sanity-v6.27%20%E2%80%93%20v7-f03e2f)](https://www.sanity.io)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
 ![The Deploy tool inside Sanity Studio — Production and Preview targets each showing a live status badge, branch, commit SHA, deploy author, and a one-click Deploy button](https://raw.githubusercontent.com/over-punch/Deploy-Vercel-from-Sanity/main/docs/screenshot.png?v=1)
@@ -21,10 +21,10 @@ npm install @overpunch/deploy-vercel-from-sanity
 
 There is an established alternative, [`sanity-plugin-vercel-deploy`](https://www.npmjs.com/package/sanity-plugin-vercel-deploy). Reasons you might pick this instead:
 
-- **One build spans Studio v3.30 → v6.** `@sanity/icons` v5 and `@sanity/ui` v4 both moved components out of their barrels; this plugin resolves them from the installed package at runtime rather than shipping a version-locked build. See [Studio compatibility](#studio-compatibility).
+- **One build spans Studio v6.27 → v7.** `@sanity/icons` v5 and `@sanity/ui` v4 both moved components out of their barrels; this plugin resolves them from the installed package at runtime rather than shipping a version-locked build. See [Studio compatibility](#studio-compatibility).
 - **[Proxy mode](#two-modes)** keeps the Vercel token — and the deploy hook URLs — off the dataset entirely, so viewers cannot read a credential or trigger a build. (The browser still holds a status key that can cancel a running build; see [Security](#security).)
 - **Inline build logs and cancel**, not just a trigger button.
-- **Zero runtime dependencies.**
+- **No runtime dependencies beyond `@sanity/ui` and `@sanity/icons`**, on the same majors Studio already ships.
 
 If none of that matters to you, the alternative is more widely used and simpler.
 
@@ -520,14 +520,12 @@ Assume the key is obtainable: a hosted Studio bundle is fetchable without loggin
 
 ## Requirements
 
-- Sanity Studio v3.30 or newer, through v6
-- React 18 or 19 (Studio v5 and v6 require React 19)
-- Node 20.19+ or 22.12+
+- Sanity Studio v6.27 or newer, including v7
+- React 19.2.2 or newer
+- Node 22.12+
 - A Vercel account with at least one project and a deploy hook configured
 
-Zero runtime dependencies — `react`, `react-dom`, `sanity`, `@sanity/ui` and `@sanity/icons` are peer dependencies provided by your Studio; the plugin ships nothing else.
-
-> **Why v3.30 and not v3.0?** `sanity@3.0` pulls `@sanity/ui` v1, and this plugin needs v2 or newer. `@sanity/ui` reaches 2.x at `sanity@3.30.0`.
+`react`, `react-dom` and `sanity` are peer dependencies provided by your Studio. `@sanity/ui` (4.x) and `@sanity/icons` (5.x) are dependencies on the same majors Studio itself depends on, so they deduplicate with your Studio's copies; the plugin ships nothing else.
 
 ### Studio compatibility
 
@@ -536,15 +534,9 @@ both moved components out of their barrel files, so the plugin resolves every
 `@sanity/ui` and `@sanity/icons` value from the installed package at runtime
 rather than importing names that exist on only one major.
 
-Behaviour depends on the resolved packages, not on the Studio version — a
-lockfile that hoists a different major changes which row applies:
-
 | `@sanity/ui` | `@sanity/icons` | Typical Studio | Behaviour |
 | --- | --- | --- | --- |
-| 2.x | 2.x / 3.x | v3.30 – v3.x | Fully Studio-native |
-| 3.x | 3.x | v4 – v6.3 | Fully Studio-native |
-| 3.x | 5.x | v6.4 – v6.9 | Icons resolved via `<Icon symbol>` |
-| 4.x | 5.x | v6.10+ | Tooltips, overflow menu, log blocks and toasts use built-in equivalents, since `@sanity/ui` v4 serves those from subpaths that do not exist on earlier majors |
+| 4.x | 5.x | v6.27 – v7 | Tooltips, overflow menu, log blocks and toasts use built-in equivalents, since `@sanity/ui` v4 serves those from subpaths that do not exist on earlier majors |
 
 The built-in equivalents are functional rather than pixel-identical to Studio's
 own: the overflow menu implements the WAI-ARIA menu button pattern locally, and

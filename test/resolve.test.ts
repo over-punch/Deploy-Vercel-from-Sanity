@@ -1,6 +1,6 @@
 // The resolution helpers decide whether a Studio gets Sanity's components or the local fallbacks
 import { describe, expect, it } from 'vitest'
-import { resolveComponent, resolveFunction, resolveRecord } from '../src/compat/resolve'
+import { UI, resolveComponent, resolveFunction, resolveRecord } from '../src/compat/resolve'
 
 /** A namespace shaped like the ones @sanity/ui and @sanity/icons expose. */
 const ns = {
@@ -57,5 +57,20 @@ describe('resolveRecord', () => {
 		expect(resolveRecord(ns, 'fn')).toBeUndefined()
 		expect(resolveRecord(ns, 'tombstoneNull')).toBeUndefined()
 		expect(resolveRecord(ns, 'missing')).toBeUndefined()
+	})
+})
+
+describe('UI', () => {
+	it('reads the names @sanity/ui v4 moved to subpaths as absent, even when the barrel exports a throwing stand-in', () => {
+		for (const name of ['Code', 'Menu', 'MenuButton', 'MenuItem', 'Tooltip', 'useToast']) {
+			expect(resolveComponent(UI, name), name).toBeUndefined()
+			expect(resolveFunction(UI, name), name).toBeUndefined()
+		}
+	})
+
+	it('still resolves the primitives that stayed in the barrel', () => {
+		for (const name of ['Box', 'Button', 'Dialog', 'Stack']) {
+			expect(resolveComponent(UI, name), name).toBeDefined()
+		}
 	})
 })

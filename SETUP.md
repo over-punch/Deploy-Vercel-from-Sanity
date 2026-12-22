@@ -9,15 +9,12 @@ npm install
 ```
 
 Peer dependencies (provided by consuming projects):
-- `react` >= 18
-- `react-dom` >= 18
-- `sanity` >= 3.30
-- `@sanity/ui` >= 2 < 5
-- `@sanity/icons` >= 2 < 6
+- `react` ^19.2.2
+- `react-dom` ^19.2.2
+- `sanity` ^6.27.0 || ^7.0.0
 
-`@sanity/ui` and `@sanity/icons` are normally transitive dependencies of `sanity`
-rather than direct entries in a studio's package.json, so they resolve by hoisting.
-Under pnpm's isolated store or Yarn PnP you may need to install them explicitly.
+`@sanity/ui` (^4.4.16) and `@sanity/icons` (^5.4.1) are regular dependencies, on
+the same majors `sanity` itself depends on, so they deduplicate with the studio's copies.
 
 ### 2. Configure NPM Authentication
 
@@ -105,7 +102,7 @@ npm install @overpunch/deploy-vercel-from-sanity@latest
 npm run build
 ```
 
-This runs `tsup` and outputs CJS (`dist/index.js`) and ESM (`dist/index.mjs`) along with type declarations.
+This runs `tsup` and outputs ESM (`dist/index.js`) along with type declarations.
 
 ### 2. Version Bump
 

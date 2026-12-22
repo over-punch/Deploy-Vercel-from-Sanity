@@ -2,7 +2,7 @@ import { defineConfig } from 'tsup'
 
 export default defineConfig({
 	entry: ['src/index.tsx'],
-	format: ['esm', 'cjs'],
+	format: ['esm'],
 	dts: true,
 	clean: true,
 	external: ['react', 'react-dom', 'sanity', '@sanity/ui', '@sanity/icons'],

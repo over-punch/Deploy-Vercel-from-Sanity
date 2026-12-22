@@ -1,4 +1,4 @@
-# The plugin claims one build spans Studio v3.30 through v6. This is what keeps that true.
+# The plugin claims one build spans Studio v6.27 through v7. This is what keeps that true.
 name: CI
 
 on:
@@ -32,23 +32,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: Studio 3 · ui 2 · icons 2
-            sanity: "^3"
-            ui: "^2"
-            icons: "^2"
-            react: "^18"
-          - name: Studio 3 · ui 2 · icons 3
-            sanity: "^3"
-            ui: "^2"
-            icons: "^3"
-            react: "^18"
-          - name: Studio 5 · ui 3 · icons 3
-            sanity: "^5"
-            ui: "^3"
-            icons: "^3"
-            react: "^19"
           - name: Studio 6 · ui 4 · icons 5
             sanity: "^6"
+            ui: "^4"
+            icons: "^5"
+            react: "^19"
+          - name: Studio 7 · ui 4 · icons 5
+            sanity: "^7"
             ui: "^4"
             icons: "^5"
             react: "^19"
@@ -62,12 +52,11 @@ jobs:
       - run: npm ci
 
       - name: Install this leg's Sanity versions
-        # --no-save keeps package.json untouched; --legacy-peer-deps because the
-        # older legs pair React 18 with packages whose peers name React 19.
+        # --no-save keeps package.json untouched.
         # styled-components is a peer of @sanity/ui — without it the barrel cannot
         # even be imported, so the compat module fails to load.
         run: |
-          npm install --no-save --legacy-peer-deps \
+          npm install --no-save \
             sanity@${{ matrix.sanity }} \
             @sanity/ui@${{ matrix.ui }} \
             @sanity/icons@${{ matrix.icons }} \
