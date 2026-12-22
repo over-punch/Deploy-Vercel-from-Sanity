@@ -1,4 +1,4 @@
-// deploy-vercel-from-sanity — Sanity Studio plugin for Vercel deployments (Studio v3.30 through v6)
+// deploy-vercel-from-sanity — Sanity Studio plugin for Vercel deployments (Studio v6.27 and later, including v7)
 import { definePlugin } from 'sanity'
 import { RocketIcon } from './icons'
 import { DeployTool } from './components/DeployTool'
@@ -19,8 +19,8 @@ export type {
 /**
  * Sanity Studio plugin — trigger and monitor Vercel deployments.
  *
- * Supports Studio v3.30 through v6 from a single build; see the compatibility
- * table in the README for how @sanity/ui and @sanity/icons are resolved.
+ * Supports Studio v6.27 and later, including v7; see the compatibility section
+ * in the README for how @sanity/ui and @sanity/icons are resolved.
  *
  * @example
  * // sanity.config.ts

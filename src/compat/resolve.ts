@@ -22,8 +22,20 @@ import * as sanityIcons from '@sanity/icons'
  * member access into named bindings. Do not inline these back into direct
  * `sanityUi.x` access without re-checking the emitted bundle.
  */
-export const UI = sanityUi as unknown as Record<string, unknown>
+export const UI = withoutMovedUiExports(sanityUi as unknown as Record<string, unknown>)
 export const ICONS = sanityIcons as unknown as Record<string, unknown>
+
+/**
+ * Drops the names @sanity/ui v4 moved to subpaths, so the local fallbacks render.
+ *
+ * No v4 barrel exports the real components: up to 4.4.15 the names are missing,
+ * and from 4.4.16 each is a stand-in that throws when rendered or called, which a
+ * shape check cannot tell from the real thing.
+ */
+function withoutMovedUiExports(ns: Record<string, unknown>): Record<string, unknown> {
+	const moved = new Set(['Code', 'Menu', 'MenuButton', 'MenuItem', 'Tooltip', 'useToast'])
+	return Object.fromEntries(Object.entries(ns).filter(([name]) => !moved.has(name)))
+}
 
 /**
  * Look up a component-like export, returning undefined when the installed major
